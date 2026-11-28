@@ -1,0 +1,6 @@
+{
+  "id": "2026-11-27-ohmyhost-loginless-previews",
+  "date": "2026-11-27",
+  "text": "Let chat clients preview an app before the user signs in",
+  "detail": "Connected chat clients can create a live 24-hour preview draft before sign-in and claim it as a project afterwards. Guest drafts run without outbound network access and get a small temporary Postgres database when they include migrations; new accounts receive an initial workspace on first sign-in. Published in client release 0.1.86."
+}

@@ -1,0 +1,6 @@
+{
+  "id": "2026-11-25-ohmyhost-container-jobs",
+  "date": "2026-11-25",
+  "text": "Added project-owned container jobs for finite file work",
+  "detail": "Apps can build a Dockerfile from a saved version and run short offline Linux programs on private files, such as PDF or image conversion, then retrieve the outputs. Runs are limited to 60 seconds and 64 MiB, and are available through the API, SDK, MCP tools and CLI. Client release 0.1.84, with longer default CLI timeouts and expected URLs before the first deploy in 0.1.85."
+}

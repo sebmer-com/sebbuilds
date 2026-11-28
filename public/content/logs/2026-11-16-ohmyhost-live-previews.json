@@ -1,0 +1,6 @@
+{
+  "id": "2026-11-16-ohmyhost-live-previews",
+  "date": "2026-11-16",
+  "text": "Shipped live previews for apps built in agent chats",
+  "detail": "A preview link now shows an app running before it is published, with a 24-hour lifetime, a clear damaged-link page and a structured failure with a next step if a preview does not start. Realtime voice through the AI gateway was also recorded as accepted in client release 0.1.59."
+}
