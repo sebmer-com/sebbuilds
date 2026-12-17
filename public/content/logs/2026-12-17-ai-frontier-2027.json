@@ -1,0 +1,8 @@
+{
+  "id": "2026-12-17-ai-frontier-2027",
+  "date": "2026-12-17",
+  "text": "Recalculated my 2027 AI forecast against Anthropic’s 2.2× chart",
+  "detail": "I corrected the scale in my July forecast and tested two curves against the next six records on each index. The steady pace came closer for public models. Compounding came closer for Claude.",
+  "imageUrl": "/images/projects/ai-frontier-acceleration/frontier-2027.png",
+  "imageAlt": "Public model and Claude capability forecasts through the end of 2027"
+}

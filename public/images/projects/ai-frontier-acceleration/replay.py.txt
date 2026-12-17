@@ -1,0 +1,38 @@
+"""Python 3 + NumPy + SciPy. Run beside frontier-records-2026-12.csv."""
+from pathlib import Path
+from datetime import date
+import csv, math
+import numpy as np
+from scipy.optimize import least_squares
+
+rows = list(csv.DictReader(Path(__file__).with_name('frontier-records-2026-12.csv').open()))
+cut = 2025 + (date(2025,10,1)-date(2025,1,1)).days/365
+july = 2026 + (date(2026,7,16)-date(2026,1,1)).days/365
+for label in ['AA','AECI','AA since 2024','AECI released']:
+    data = [r for r in rows if r['series']==label.split()[0]]
+    if label.endswith('released'): data = [r for r in data if r['source_category']=='rel']
+    if label.endswith('2024'): data = [r for r in data if float(r['decimal_year'])>=2024]
+    frontier=[]
+    for r in data:
+        x,y = float(r['decimal_year']),float(r['score'])
+        if not frontier or y>frontier[-1][1]: frontier.append((x,y))
+    x,y=np.array(frontier).T
+    def linear(b,x):return b[0]+b[1]*(x-cut)+b[2]*np.maximum(x-cut,0)
+    def compound(b,x):return b[0]+b[1]*np.expm1(b[2]*(x-2027))/b[2]
+    print(label,len(y),'records')
+    for fn in (linear,compound):
+        def fit(keep):
+            bounds=([-np.inf,-np.inf,1e-6],[np.inf,np.inf,2]) if fn==compound else (-np.inf,np.inf)
+            return least_squares(lambda b:fn(b,x[keep])-y[keep],[y[-1],40,.25],bounds=bounds,ftol=1e-13,gtol=1e-13,xtol=1e-13).x
+        b=fit(x>0)
+        rates=(b[1],b[1]+b[2]) if fn==linear else (b[1],np.exp(b[2]))
+        print(fn.__name__,'parameters',b,'rates (early, late) or (start 2027, multiplier)',rates)
+        print('quarter boundaries',fn(b,np.linspace(2027,2028,5)))
+        print('2027 gain',fn(b,2028)-fn(b,2027))
+        test=x>july
+        if test.any():
+            errors=fn(fit(~test),x[test])-y[test]
+            print('holdout count, RMSE',len(errors),np.sqrt(np.mean(errors**2)))
+
+t=(date(2027,12,31)-date(2026,7,16)).days/365.25
+print('July scenario, unbounded:',59.8606+32.7249*math.expm1(t*math.log(1.22545))/math.log(1.22545))
