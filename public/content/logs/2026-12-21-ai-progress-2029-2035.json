@@ -1,0 +1,8 @@
+{
+  "id": "2026-12-21-ai-progress-2029-2035",
+  "date": "2026-12-21",
+  "text": "Ran my AI progress scenarios out to 2029 and 2035",
+  "detail": "If progress keeps accelerating, the two accelerating paths end December 2029 only 35 points apart for public models but 573 apart for Claude. Taken to 2035, the fastest case reaches values that cannot be real, so I treat it as a limit rather than a forecast.",
+  "imageUrl": "/images/projects/ai-frontier-acceleration/paths-aeci-2029.png",
+  "imageAlt": "Claude AECI scenarios for December 2029: 286 linear, 499 exponential and 1,072 super-exponential."
+}

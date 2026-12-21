@@ -1,0 +1,6 @@
+{
+  "id": "2026-12-21-ohmyhost-skills-sizing",
+  "date": "2026-12-21",
+  "text": "Clarified cold starts and database sizing in the Skills",
+  "detail": "The troubleshooting Skill now distinguishes a cold start from persistent slowness, and the database Skill and a new sizing guide show the CPU limit for each RAM size so slow apps can check database capacity. CLI, MCP and the public Skill were delivered together in client release 0.1.120, with verified Dev and Prod MCP resources and 17 public channel checks passed."
+}

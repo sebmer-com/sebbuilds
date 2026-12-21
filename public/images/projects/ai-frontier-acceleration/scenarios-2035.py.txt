@@ -1,0 +1,52 @@
+"""Python 3, numpy, scipy. Run beside frontier-records-2026-12.csv. Extends the 2027 scenarios to 2029 and 2035."""
+from pathlib import Path
+import csv
+from datetime import date
+import numpy as np
+from scipy.integrate import quad
+from scipy.optimize import least_squares
+
+rows = list(csv.DictReader(Path(__file__).with_name('frontier-records-2026-12.csv').open()))
+cut = 2025 + (date(2025,10,1)-date(2025,1,1)).days/365
+july = 2026 + (date(2026,7,16)-date(2026,1,1)).days/365
+names = ['Linear','Exponential','Super-exponential']
+
+def records(label):
+    pairs=[]
+    for r in rows:
+        if r['series']!=label.split()[0]: continue
+        if 'released' in label and r['source_category']!='rel': continue
+        x,y=float(r['decimal_year']),float(r['score'])
+        if '2024' in label and x<2024: continue
+        if not pairs or y>pairs[-1][1]: pairs.append((x,y))
+    return np.array(pairs).T
+
+def fit(x,y,start):
+    # Time in calendar years. Continuous broken line with a fixed October knot.
+    a,b,c=np.linalg.lstsq(np.c_[np.ones_like(x),x-cut,np.maximum(0,x-cut)],y,rcond=None)[0]
+    def linear(z): return a+b*(z-cut)+c*np.maximum(0,z-cut)
+    def ordinary(p,t): return p[0]+p[1]*np.expm1(p[2]*t)/p[2]
+    p=least_squares(lambda p:ordinary(p,x-start)-y,[y[-1],40,.25],
+        bounds=([-np.inf,0,1e-6],[np.inf,np.inf,2]),ftol=1e-13,gtol=1e-13,xtol=1e-13).x
+    level,speed,k=p
+    def exponential(z): return ordinary(p,z-start)
+    def stress(z):
+        # Same initial position, speed and log-speed growth. Thereafter k grows at k.
+        if z<start: return exponential(z)
+        return level+speed*quad(lambda t:np.exp(np.expm1(k*t)),0,z-start,epsabs=1e-12)[0]
+    return (linear,exponential,stress),b,p
+
+
+def run(label, years=(2027,2028,2029,2030,2035)):
+    x,y=records(label)
+    (lin,exp,sup),base,p=fit(x,y,2027.)
+    print(label,'fitted level, speed, k',p,'annual speed growth',np.expm1(p[2]))
+    print('end of year | linear | exponential | super-exponential | pace exp | pace super')
+    for Y in years:
+        z=Y+1.
+        v_exp=p[1]*np.exp(p[2]*(z-2027)); v_sup=p[1]*np.exp(np.expm1(p[2]*(z-2027)))
+        print(f'{Y} {lin(z):10.1f} {exp(z):12.1f} {sup(z):14.4g} {v_exp:10.1f} {v_sup:12.4g}')
+
+if __name__=='__main__':
+    for label in ['AA','AECI']:
+        run(label)
